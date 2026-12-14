@@ -1,0 +1,237 @@
+<title>Zahlen üben</title>
+<meta name="claude:search" content="An interactive German counting practice app for beginning German students. Learners read German number words, write numbers in German, listen to spoken numbers and count apples, in rounds of ten with instant feedback and a breakdown of how each number is built. The big question card looks like a blue enamel German house-number plate. Also works as a flashcard drill or number quiz.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, friendly but tidy
+   IDEA a German blue enamel house-number plate (Hausnummernschild) as the flashcard
+   PICTURE the large plate showing the number, word, speaker or apples
+   COLOUR white ground, enamel blue, flag gold accent, green/red for feedback
+   TYPE Barlow Semi Condensed (DIN-like signage) + Barlow
+   LAYOUT laptop: plate left, answer panel right, cheat sheet below; phone: title, plate, answer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1320);--ink:light-dark(#141821,#eef1f7);--soft:light-dark(#5b6272,#a3abbd);--line:light-dark(#dfe3ea,#2a3146);--panel:light-dark(#f3f5f9,#171c2c);--blue:#1d3f97;--blue2:#14307a;--gold:#ffcc00;--ok:light-dark(#1a7f43,#4cc77f);--bad:light-dark(#c4261d,#ff6b5e);--okbg:light-dark(#e6f5ec,#13301f);--badbg:light-dark(#fdecea,#3a1916)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.disp{font-family:"Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:700}
+h2{font-size:26px;font-weight:700;margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--soft)}
+.stats{display:flex;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center}
+.stat b{display:block;font:700 26px "Barlow Semi Condensed",sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:16px}
+.seg{display:flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:600 16px Barlow,sans-serif;border:0;background:none;color:var(--ink);padding:9px 14px;border-radius:9px;cursor:pointer;min-height:44px}
+.seg button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button small{display:block;font-size:13px;font-weight:500;opacity:.75;line-height:1}
+.game{display:grid;gap:20px}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.plate{position:relative;background:linear-gradient(160deg,#2a52b3,var(--blue) 45%,var(--blue2));border-radius:22px;min-height:300px;display:grid;place-items:center;padding:42px 28px;box-shadow:inset 0 0 0 7px var(--blue),inset 0 0 0 11px #fff,0 6px 0 color-mix(in srgb,var(--blue2) 70%,#000)}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b9c2d6 60%,#7d879c)}
+.plate::before{left:22px}.plate::after{right:22px}
+.pv{color:#fff;font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;text-align:center;overflow-wrap:anywhere;line-height:1}
+.pv.num{font-size:clamp(96px,16vw,170px)}
+.pv.word{font-size:clamp(34px,5.4vw,60px);line-height:1.1;padding-inline:12px}
+.speak{background:#fff;color:var(--blue);border:0;border-radius:50%;width:120px;height:120px;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 10px rgba(255,255,255,.18)}
+.speak:active{transform:scale(.96)}
+.apples{display:flex;flex-direction:column;gap:10px;align-items:center}
+.arow{display:flex;gap:8px}
+.arow svg{width:clamp(32px,5vw,46px);height:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.prog{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.prog i{height:8px;border-radius:4px;background:var(--line)}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--gold)}
+.q{font:600 22px/1.25 "Barlow Semi Condensed",sans-serif;margin:0}
+.q small{display:block;font:400 15px Barlow,sans-serif;color:var(--soft);margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;font:500 20px Barlow,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--blue)}
+.btn{font:600 17px Barlow,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1a1a1a}
+.keys button{font:600 18px Barlow,sans-serif;width:48px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{font:600 20px "Barlow Semi Condensed",sans-serif;padding:14px 10px;min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.choices button:hover:not(:disabled){border-color:var(--blue)}
+.choices button.ok{border-color:var(--ok);background:var(--okbg)}
+.choices button.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{border-radius:12px;padding:12px 14px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb b{font:700 20px "Barlow Semi Condensed",sans-serif}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.fb p{margin:4px 0 0}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:end}
+.part{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 9px;text-align:center}
+.part b{display:block;font:600 17px Barlow,sans-serif;color:var(--ink)!important}
+.part span{font-size:13px;color:var(--soft)}
+.linkbtn{background:none;border:0;color:var(--blue);font:600 15px Barlow,sans-serif;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;align-self:start}
+:root[data-theme=dark] .linkbtn{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .linkbtn{color:#8fb0ff}}
+.done{text-align:center}
+.done .big{font:700 64px "Barlow Semi Condensed",sans-serif;color:var(--blue)}
+.missed{text-align:left;margin:0;padding:0;list-style:none}
+.missed li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ref{border-top:1px solid var(--line)}
+.refgrid{display:grid;gap:24px}
+@media(min-width:860px){.refgrid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.nums button{display:flex;gap:8px;align-items:baseline;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--ink);font:500 16px Barlow,sans-serif}
+.nums button b{font:700 20px "Barlow Semi Condensed",sans-serif;color:var(--blue);min-width:1.6em}
+:root[data-theme=dark] .nums button b{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nums button b{color:#8fb0ff}}
+.rule{background:var(--panel);border-left:5px solid var(--gold);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+.rule p{margin:4px 0}
+.note{color:var(--soft);font-size:14px}
+@media(max-width:600px){#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}#modes button{padding:8px 2px}#modes small{display:none}.plate{min-height:230px}.seg button{padding:8px 10px}.speak{width:96px;height:96px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Zahlen üben</h1><p>German 1 · practice reading, writing, hearing and counting numbers</p></div>
+    <div class="stats">
+      <div class="stat"><b id="sScore">0</b><span>Punkte</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>Serie</span></div>
+      <div class="stat"><b id="sBest">0</b><span>Beste Serie</span></div>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="seg" id="modes" role="group" aria-label="Mode"></div>
+    <div class="seg" id="ranges" role="group" aria-label="Number range"></div>
+  </div>
+  <div class="game">
+    <div class="plate" id="plate" aria-live="polite"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div></div>
+
+<div class="band ref"><div class="wrap">
+  <h2>Spickzettel · cheat sheet</h2>
+  <div class="refgrid">
+    <div><p class="note" style="margin-top:0">Tap any number to hear it.</p><div class="nums" id="nums"></div></div>
+    <div>
+      <div class="rule"><b>21–99: ones first, then tens</b><p>47 = <b>sieben</b>und<b>vierzig</b> (“seven-and-forty”)</p><p>21 = <b>ein</b>undzwanzig, not “eins”</p></div>
+      <div class="rule"><b>Watch the spelling</b><p>16 sech<b>zehn</b>, 17 sieb<b>zehn</b>, 60 sech<b>zig</b>, 70 sieb<b>zig</b></p><p>30 drei<b>ß</b>ig (not -zig)</p></div>
+      <div class="rule"><b>100 and up</b><p>100 = (ein)hundert · 347 = drei<b>hundert</b>sieben<b>und</b>vierzig</p><p>Written as one word. No ß key? Type <b>ss</b>; ä → <b>ae</b> also counts.</p></div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+{
+const ONES=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const TENS=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
+const u100=n=>{if(n<20)return ONES[n];const t=Math.floor(n/10),o=n%10;return o?(o===1?'ein':ONES[o])+'und'+TENS[t]:TENS[t]};
+const de=n=>{if(n===1000)return'tausend';if(n<100)return u100(n);const h=Math.floor(n/100),r=n%100;return(h===1?'hundert':ONES[h]+'hundert')+(r?u100(r):'')};
+const accepted=n=>{const a=[de(n)];if(n===1000)a.push('eintausend');if(n>=100&&n<200)a.push('ein'+de(n));return a};
+const norm=s=>s.toLowerCase().trim().replace(/[\s\-.]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const parts=n=>{const p=[];if(n===1000)return[['tausend','1000']];let r=n;if(n>=100){const h=Math.floor(n/100);p.push([h===1?'(ein)':ONES[h],String(h)],['hundert','×100']);r=n%100;if(!r)return p}
+ if(r<20||r%10===0){if(r||!p.length)p.push([u100(r),String(r)]);return p}
+ const o=r%10,t=r-o;p.push([o===1?'ein':ONES[o],String(o)],['und','+'],[TENS[t/10],String(t)]);return p};
+
+const MODES=[['lesen','Lesen','word → number'],['schreiben','Schreiben','number → word'],['hoeren','Hören','listen'],['zaehlen','Zählen','count']];
+const RANGES=[[20,'0–20'],[100,'0–100'],[1000,'0–1000']];
+let st={mode:'lesen',range:20,score:0,streak:0,best:0};
+let round=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{st.best=+localStorage.getItem('zahlen-best')||0}catch(e){}
+
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const say=(n,slow)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(de(n));u.lang='de-DE';if(voice)u.voice=voice;u.rate=slow?.6:.9;speechSynthesis.speak(u);return true}catch(e){return false}};
+const canSpeak='speechSynthesis' in window;
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function pickNum(){const R=st.mode==='zaehlen'?20:st.range;const lo=st.mode==='zaehlen'?1:0;
+ if(R===1000&&Math.random()<.04)return 1000;
+ const max=R===1000?999:R;let n,g=0;do{n=rnd(lo,max);g++}while(round&&round.qs.slice(-4).includes(n)&&g<20);return n}
+
+function newRound(){round={qs:[],res:[],i:0};for(let k=0;k<10;k++){round.i=k;round.qs.push(pickNum())}round.i=0;ask()}
+
+const APPLE='<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 12c-4-3-14-3-15 8s6 21 11 21c2 0 3-1 4-1s2 1 4 1c5 0 12-10 11-21s-11-11-15-8z" fill="#e8402f"/><path d="M12 16c-3 2-4 6-3 10" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 12c0-4 1-7 3-9" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 7c3-4 8-4 10-2-3 3-7 4-10 2z" fill="#4cb35c"/></svg>';
+const SPK='<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+function plateFor(n){const m=st.mode;
+ if(m==='lesen')return`<div class="pv word pop">${esc(de(n))}</div>`;
+ if(m==='schreiben')return`<div class="pv num pop">${n}</div>`;
+ if(m==='hoeren')return`<button class="speak pop" id="spk" aria-label="Play the number">${SPK}</button>`;
+ let rows='';for(let r=0;r<n;r+=5)rows+=`<div class="arow">${APPLE.repeat(Math.min(5,n-r))}</div>`;
+ return`<div class="apples pop" role="img" aria-label="Apples to count">${rows}</div>`}
+
+function progHTML(){return`<div class="prog">${round.qs.map((_,k)=>`<i class="${k<round.res.length?(round.res[k].ok?'ok':'bad'):k===round.i?'cur':''}"></i>`).join('')}</div>`}
+
+function ask(){const n=round.qs[round.i],m=st.mode;$('plate').innerHTML=plateFor(n);
+ const Q={lesen:['Welche Zahl ist das?','Type the number in digits.'],schreiben:['Wie schreibt man das auf Deutsch?','Type the German word.'],hoeren:['Was hörst du?','Tap the plate to listen, then type the digits.'],zaehlen:['Wie viele Äpfel sind das?','Count, then pick the German word.']}[m];
+ let body='';
+ if(m==='zaehlen'){const opts=new Set([n]);while(opts.size<4){const d=rnd(1,20);if(Math.abs(d-n)<=4||Math.random()<.3)opts.add(d)}
+  body=`<div class="choices">${[...opts].sort(()=>Math.random()-.5).map(o=>`<button data-v="${o}">${esc(de(o))}</button>`).join('')}</div>`}
+ else{body=`<form id="f" class="row" autocomplete="off"><input type="text" id="ans" ${m==='schreiben'?'lang="de" spellcheck="false" autocapitalize="off" placeholder="z. B. siebenundvierzig"':'inputmode="numeric" placeholder="z. B. 47"'} aria-label="Your answer"><button class="btn" type="submit">Prüfen</button></form>`;
+  if(m==='schreiben')body+=`<div class="row keys">${['ä','ö','ü','ß'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`}
+ const hint=m==='schreiben'||m==='lesen'?'<button class="linkbtn" id="hint">Tipp: show how it’s built</button><div id="hintbox"></div>':'';
+ const slow=m==='hoeren'&&canSpeak?'<button class="linkbtn" id="slow">Langsamer · play slowly</button>':'';
+ const noSpeak=m==='hoeren'&&!canSpeak?'<p class="note">This browser can’t play speech. Try Chrome or Safari, or pick another mode.</p>':'';
+ $('panel').innerHTML=`${progHTML()}<p class="q">Frage ${round.i+1} von 10: ${Q[0]}<small>${Q[1]}</small></p>${body}${hint}${slow}${noSpeak}<div id="fb"></div>`;
+ const inp=$('ans');if(inp)inp.focus({preventScroll:true});
+ if(m==='hoeren'){$('spk').onclick=()=>say(n);if($('slow'))$('slow').onclick=()=>say(n,true);setTimeout(()=>say(n),250)}
+ if($('f'))$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;check(m==='schreiben'?accepted(n).map(norm).includes(norm(v)):norm(v)===String(n),v)};
+ document.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+b.dataset.k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1)});
+ document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===n;document.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;if(+x.dataset.v===n)x.classList.add('ok')});if(!ok)b.classList.add('bad');check(ok,de(+b.dataset.v))});
+ if($('hint'))$('hint').onclick=()=>{$('hintbox').innerHTML=partsHTML(n,m==='schreiben');$('hint').remove()};
+}
+
+function partsHTML(n,hideWords){return`<div class="parts">${parts(n).map(([w,v])=>`<div class="part"><b>${hideWords?esc(w[0])+'…':esc(w)}</b><span>${esc(v)}</span></div>`).join('')}</div>`}
+
+function check(ok,given){const n=round.qs[round.i];round.res.push({n,ok,given});
+ if(ok){st.score++;st.streak++;if(st.streak>st.best){st.best=st.streak;try{localStorage.setItem('zahlen-best',st.best)}catch(e){}}}else st.streak=0;
+ stats();
+ const inp=$('ans');if(inp)inp.disabled=true;document.querySelectorAll('#f button,.keys button').forEach(b=>b.disabled=true);
+ if($('hint'))$('hint').remove();if($('hintbox'))$('hintbox').innerHTML='';
+ const praise=['Richtig!','Super!','Genau!','Sehr gut!','Prima!'][rnd(0,4)];
+ $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'} pop"><b>${ok?praise:'Nicht ganz.'}</b><p>${n} = <b style="color:inherit;font:600 18px Barlow,sans-serif">${esc(de(n))}</b></p>${ok?'':partsHTML(n,false)}</div>
+ <div class="row">${canSpeak?'<button class="btn ghost" id="hear">Anhören · hear it</button>':''}<button class="btn gold" id="next">${round.i<9?'Weiter →':'Ergebnis'}</button></div>`;
+ if($('hear'))$('hear').onclick=()=>say(n);
+ $('next').onclick=next;$('next').focus({preventScroll:true});
+ if(ok&&st.mode==='zaehlen')say(n);
+}
+
+function next(){round.i++;if(round.i<10)ask();else finish()}
+
+function finish(){const c=round.res.filter(r=>r.ok).length,miss=round.res.filter(r=>!r.ok);
+ const msg=c===10?'Perfekt!':c>=8?'Sehr gut!':c>=5?'Gut gemacht!':'Weiter üben!';
+ $('plate').innerHTML=`<div class="pv num pop">${c}<span style="font-size:.4em">/10</span></div>`;
+ $('panel').innerHTML=`${progHTML()}<div class="done"><div class="disp" style="font-size:34px">${msg}</div><p class="note">${c} of 10 correct this round.</p></div>
+ ${miss.length?`<div><b>Review these:</b><ul class="missed">${miss.map(r=>`<li><span><b>${r.n}</b> = ${esc(de(r.n))}</span><span class="note">you: ${esc(r.given)}</span></li>`).join('')}</ul></div>`:''}
+ <div class="row"><button class="btn gold" id="again">Neue Runde</button></div>`;
+ $('again').onclick=newRound;$('again').focus({preventScroll:true});
+}
+
+function stats(){$('sScore').textContent=st.score;$('sStreak').textContent=st.streak;$('sBest').textContent=st.best}
+
+function controls(){
+ $('modes').innerHTML=MODES.map(([k,l,s])=>`<button data-m="${k}" aria-pressed="${st.mode===k}">${l}<small>${s}</small></button>`).join('');
+ $('ranges').innerHTML=RANGES.map(([v,l])=>`<button data-r="${v}" aria-pressed="${st.range===v}" ${st.mode==='zaehlen'?'disabled style="opacity:.45"':''}>${l}</button>`).join('');
+ $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;controls();newRound()});
+ $('ranges').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.range=+b.dataset.r;controls();newRound()});
+}
+
+const refNums=[...Array(21).keys(),30,40,50,60,70,80,90,100];
+$('nums').innerHTML=refNums.map(n=>`<button data-n="${n}"><b>${n}</b>${esc(de(n))}</button>`).join('');
+$('nums').querySelectorAll('button').forEach(b=>b.onclick=()=>say(+b.dataset.n));
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('next')&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+
+window.claude?.hot?.snapshot?.(()=>({mode:st.mode,range:st.range,score:st.score,best:st.best}));
+const start=d=>{if(d&&d.mode)Object.assign(st,d);stats();controls();newRound()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
